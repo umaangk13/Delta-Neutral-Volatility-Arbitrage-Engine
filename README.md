@@ -37,10 +37,10 @@ The engine runs a **4-scenario comparison** for SPY — testing 2022 (bear marke
 
 | Scenario | Total P&L ($) | Return (%) | Theta ($) | Costs ($) | Directional P&L ($) |
 |---|---:|---:|---:|---:|---:|
-| 2022 (Unfiltered) | 21,724.63 | 21.72% | 5,431.11 | 74.26 | 16,367.79 |
-| 2022 (Filtered) | -8,378.65 | -8.38% | 5,401.31 | 67.92 | -13,712.04 |
-| 2023 (Unfiltered) | -30,923.51 | -30.92% | 8,547.29 | 66.91 | -39,403.89 |
-| 2023 (Filtered) | 5,934.30 | 5.93% | 8,004.22 | 63.14 | -2,006.78 |
+| 2022 (Unfiltered) | $\color{green}{\textsf{+21,724.63}}$ | $\color{green}{\textsf{+21.72\%}}$ | $\color{green}{\textsf{5,431.11}}$ | $\color{orange}{\textsf{74.26}}$ | $\color{green}{\textsf{+16,367.79}}$ |
+| 2022 (Filtered) | $\color{red}{\textsf{-8,378.65}}$ | $\color{red}{\textsf{-8.38\%}}$ | $\color{green}{\textsf{5,401.31}}$ | $\color{orange}{\textsf{67.92}}$ | $\color{red}{\textsf{-13,712.04}}$ |
+| 2023 (Unfiltered) | $\color{red}{\textsf{-30,923.51}}$ | $\color{red}{\textsf{-30.92\%}}$ | $\color{green}{\textsf{8,547.29}}$ | $\color{orange}{\textsf{66.91}}$ | $\color{red}{\textsf{-39,403.89}}$ |
+| 2023 (Filtered) | $\color{green}{\textsf{+5,934.30}}$ | $\color{green}{\textsf{+5.93\%}}$ | $\color{green}{\textsf{8,004.22}}$ | $\color{orange}{\textsf{63.14}}$ | $\color{red}{\textsf{-2,006.78}}$ |
 
 **Key Takeaways:**
 - Theta collection is consistently positive (~$5-8K/year), validating the core premise of selling time decay
