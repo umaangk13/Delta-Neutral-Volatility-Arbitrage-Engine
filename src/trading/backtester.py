@@ -102,8 +102,10 @@ class BacktestEngine:
         # Save trade log
         suffix = "_filtered" if self.use_trend_filter else ""
         filename = f"backtest_trades_{self.start_date.year}{suffix}.csv"
-        history_df.to_csv(filename, index=False)
-        print(f"Trade log saved to '{filename}'.")
+        filepath = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'results', filename)
+        os.makedirs(os.path.dirname(filepath), exist_ok=True)
+        history_df.to_csv(filepath, index=False)
+        print(f"Trade log saved to 'results/{filename}'.")
         
         return {
             "initial_capital": self.portfolio.initial_capital,
@@ -247,51 +249,7 @@ class BacktestEngine:
                 
                 print(f"{date.date()} HEDGE: Net Delta {net_delta:.2f} -> Traded {hedge_qty} shares.")
 
-    def generate_report(self):
-        """Calculates and returns performance metrics."""
-        history_df = pd.DataFrame(self.portfolio.history)
-        if history_df.empty:
-            print("No trades executed.")
-            return {
-                "initial_capital": self.portfolio.initial_capital,
-                "final_cash": self.portfolio.cash,
-                "total_pnl": 0.0,
-                "return_pct": 0.0,
-                "total_trades": 0,
-                "theta_pnl": 0.0,
-                "transaction_costs": 0.0,
-                "directional_pnl": 0.0
-            }
 
-        final_cash = self.portfolio.cash
-        total_pnl = final_cash - self.portfolio.initial_capital
-        return_pct = (total_pnl / self.portfolio.initial_capital) * 100
-        
-        # Attribution
-        total_costs = self.portfolio.total_transaction_costs
-        theta_pnl = self.cumulative_theta
-        directional_pnl = total_pnl - theta_pnl + total_costs
-        
-        print("\n--- Backtest Report ---")
-        print(f"Final Cash: ${final_cash:,.2f}")
-        print(f"Total P&L: ${total_pnl:,.2f}")
-        print(f"Total Trades: {len(history_df)}")
-        
-        # Save trade log
-        filename = f"backtest_trades_{self.start_date.year}.csv"
-        history_df.to_csv(filename, index=False)
-        print(f"Trade log saved to '{filename}'.")
-        
-        return {
-            "initial_capital": self.portfolio.initial_capital,
-            "final_cash": final_cash,
-            "total_pnl": total_pnl,
-            "return_pct": return_pct,
-            "total_trades": len(history_df),
-            "theta_pnl": theta_pnl,
-            "transaction_costs": total_costs,
-            "directional_pnl": directional_pnl
-        }
 
 if __name__ == "__main__":
     # Example Run

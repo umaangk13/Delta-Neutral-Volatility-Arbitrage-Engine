@@ -56,12 +56,17 @@ class VolSurfacePlotter:
         print(f"Processed {len(calls)} data points for surface.")
         return calls[['strike', 'T', 'moneyness', 'impliedVolatility']]
 
-    def plot_surface(self, data: pd.DataFrame, title: Optional[str] = None):
+    def plot_surface(self, data: pd.DataFrame, title: Optional[str] = None, save_path: Optional[str] = None):
         """
         Generates a 3D Volatility Surface plot.
         X: Moneyness
         Y: Time to Maturity (Years)
         Z: Implied Volatility
+
+        Args:
+            data (pd.DataFrame): Surface data with moneyness, T, impliedVolatility columns.
+            title (str, optional): Plot title.
+            save_path (str, optional): Path to save the plot as a PNG image.
         """
         if data.empty:
             print("No data to plot.")
@@ -113,6 +118,12 @@ class VolSurfacePlotter:
             margin=dict(l=0, r=0, b=0, t=40)
         )
         
+        # Save as static image if path provided
+        if save_path:
+            os.makedirs(os.path.dirname(save_path), exist_ok=True)
+            fig.write_image(save_path, scale=2)
+            print(f"Volatility surface image saved to '{save_path}'.")
+
         fig.show()
 
 if __name__ == "__main__":

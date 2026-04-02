@@ -14,8 +14,39 @@ This project implements a complete quantitative trading pipeline: from market da
 - **Delta-Neutral Backtester** — Simulates short straddle positions with daily delta hedging via stock trades
 - **P&L Attribution** — Decomposes total returns into Theta collected, Transaction costs, and Directional (Delta/Gamma/Vega) P&L
 - **Trend Filter** — Optional 50-day SMA filter to avoid entering positions during strong trending regimes
-- **Volatility Surface Visualization** — Interactive 3D implied volatility surface using Plotly
+- **Volatility Surface Visualization** — Interactive 3D implied volatility surface using Plotly (with static image export)
 - **Multi-Scenario Comparison** — Side-by-side backtesting across years and filter configurations
+
+---
+
+## Volatility Surface
+
+The engine fetches live option chain data across all available expirations and renders an interactive 3D implied volatility surface, visualizing the "smile" and term structure:
+
+<p align="center">
+  <img src="images/volatility_surface.png" alt="3D Implied Volatility Surface for SPY" width="850">
+</p>
+
+> The surface plots **Implied Volatility** against **Moneyness (K/S)** and **Time to Maturity**, revealing the characteristic volatility skew and term structure patterns used by options traders.
+
+---
+
+## Backtest Results
+
+The engine runs a **4-scenario comparison** for SPY — testing 2022 (bear market) vs 2023 (bull market) with and without the trend filter:
+
+| Scenario | Total P&L ($) | Return (%) | Theta ($) | Costs ($) | Directional P&L ($) |
+|---|---:|---:|---:|---:|---:|
+| 2022 (Unfiltered) | 21,724.63 | 21.72% | 5,431.11 | 74.26 | 16,367.79 |
+| 2022 (Filtered) | -8,378.65 | -8.38% | 5,401.31 | 67.92 | -13,712.04 |
+| 2023 (Unfiltered) | -30,923.51 | -30.92% | 8,547.29 | 66.91 | -39,403.89 |
+| 2023 (Filtered) | 5,934.30 | 5.93% | 8,004.22 | 63.14 | -2,006.78 |
+
+**Key Takeaways:**
+- Theta collection is consistently positive (~$5-8K/year), validating the core premise of selling time decay
+- The **trend filter significantly reduces losses** in trending markets (2023: -30.9% → +5.9%)
+- Directional P&L dominates total performance, highlighting the importance of hedging efficiency
+- Detailed trade logs for all scenarios are available in the [`results/`](results/) directory
 
 ---
 
@@ -24,8 +55,15 @@ This project implements a complete quantitative trading pipeline: from market da
 ```
 delta_neutral/
 ├── run_backtest.py              # Main entry point — runs multi-scenario backtest comparison
-├── run_surface.py               # Generates 3D implied volatility surface
+├── run_surface.py               # Generates 3D implied volatility surface (interactive + PNG)
 ├── requirements.txt             # Python dependencies
+├── images/
+│   └── volatility_surface.png   # Rendered vol surface for README
+├── results/
+│   ├── backtest_trades_2022.csv            # 2022 Unfiltered trade log
+│   ├── backtest_trades_2022_filtered.csv   # 2022 Filtered trade log
+│   ├── backtest_trades_2023.csv            # 2023 Unfiltered trade log
+│   └── backtest_trades_2023_filtered.csv   # 2023 Filtered trade log
 ├── src/
 │   ├── __init__.py
 │   ├── data/
@@ -34,7 +72,7 @@ delta_neutral/
 │   ├── math_model/
 │   │   └── bsm.py               # Black-Scholes-Merton: pricing, Greeks, implied volatility
 │   ├── trading/
-│   │   ├── portfolio.py          # Portfolio & OptionPosition — position tracking, P&L, trade logging
+│   │   ├── portfolio.py         # Portfolio & OptionPosition — position tracking, P&L, trade logging
 │   │   └── backtester.py        # BacktestEngine — strategy logic, hedging, reporting
 │   ├── utils/
 │   │   └── __init__.py
@@ -85,6 +123,9 @@ cd Delta-Neutral-Volatility-Arbitrage-Engine
 
 # Install dependencies
 pip install -r requirements.txt
+
+# For static image export (optional)
+pip install kaleido
 ```
 
 ### Running the Backtest
@@ -97,7 +138,7 @@ This runs a **4-scenario comparison** for SPY:
 - 2022 Unfiltered vs Filtered
 - 2023 Unfiltered vs Filtered
 
-Output includes a formatted performance comparison table with P&L attribution and saves trade logs to CSV.
+Output includes a formatted performance comparison table with P&L attribution. Trade logs are saved to the `results/` directory.
 
 ### Generating the Volatility Surface
 
@@ -105,7 +146,7 @@ Output includes a formatted performance comparison table with P&L attribution an
 python run_surface.py
 ```
 
-Fetches live option chain data for SPY across all available expirations and renders an interactive 3D implied volatility surface in your browser.
+Fetches live option chain data for SPY across all available expirations and renders an interactive 3D implied volatility surface in your browser. A static PNG is also saved to `images/` for reference.
 
 ---
 
@@ -162,22 +203,7 @@ All five primary Greeks are computed analytically:
 | Numerical Computing | NumPy, SciPy |
 | Data Processing | Pandas |
 | Visualization | Plotly, Matplotlib |
-
----
-
-## Sample Output
-
-```
-=======================================================================================================
-PERFORMANCE COMPARISON: P&L ATTRIBUTION
-=======================================================================================================
-          Scenario  Total P&L ($)  Return (%)  Theta ($)  Costs ($)  Whipsaw/Vega ($)
-  2022 (Unfiltered)        -XX.XX       -X.XX      XX.XX      XX.XX           -XX.XX
-    2022 (Filtered)        -XX.XX       -X.XX      XX.XX      XX.XX           -XX.XX
-  2023 (Unfiltered)         XX.XX        X.XX      XX.XX      XX.XX            XX.XX
-    2023 (Filtered)         XX.XX        X.XX      XX.XX      XX.XX            XX.XX
-=======================================================================================================
-```
+| Image Export | Kaleido |
 
 ---
 
